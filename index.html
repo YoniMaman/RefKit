@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🔤 וורדל עברי</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Noto+Serif+Hebrew:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --correct: #22c55e;
+  --present: #f59e0b;
+  --absent:  #6b7280;
+  --primary: #7c3aed;
+  --primary-light: #a78bfa;
+  --bg: #faf5ff;
+  --card: #ffffff;
+  --text: #1e1b4b;
+  --muted: #6b7280;
+  --border: #e9d5ff;
+  --radius: 16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:'Noto Serif Hebrew',serif;
+  background:var(--bg);
+  color:var(--text);
+  direction:rtl;
+  min-height:100vh;
+  min-height:-webkit-fill-available;
+  overflow-x:hidden;
+}
+
+/* ── Screens ── */
+.screen{display:none;flex-direction:column;min-height:100vh;align-items:center;justify-content:center;padding:20px 16px}
+.screen.active{display:flex}
+
+/* ══ WELCOME ══ */
+#s-welcome{background:linear-gradient(150deg,#1e1b4b 0%,#4c1d95 50%,#7c3aed 100%)}
+
+.card{
+background:rgba(255,255,255,0.97);
+border-radius:24px;
+padding:28px 22px;
+width:100%;max-width:400px;
+box-shadow:0 24px 64px rgba(0,0,0,0.35);
+}
+.logo{text-align:center;margin-bottom:22px}
+.logo-emoji{font-size:56px;display:block;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.logo h1{
+font-family:‘Fredoka One’,cursive;
+font-size:38px;letter-spacing:1px;
+background:linear-gradient(135deg,#7c3aed,#db2777);
+-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+margin:6px 0 2px
+}
+.logo p{color:var(–muted);font-size:14px}
+
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:700;font-size:13px;color:#374151;margin-bottom:5px}
+.field input{
+width:100%;padding:13px 14px;
+border:2.5px solid var(–border);border-radius:12px;
+font-family:‘Noto Serif Hebrew’,serif;font-size:16px;
+outline:none;background:#faf5ff;direction:rtl;
+transition:border-color 0.2s,background 0.2s
+}
+.field input:focus{border-color:var(–primary);background:white}
+
+.avatars{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.av-btn{
+width:42px;height:42px;border-radius:10px;
+border:2.5px solid #e9d5ff;background:white;
+font-size:20px;cursor:pointer;transition:all 0.15s
+}
+.av-btn.sel{border-color:var(–primary);background:#f3e8ff}
+
+.btn{
+width:100%;padding:14px;border:none;border-radius:12px;
+font-family:‘Noto Serif Hebrew’,serif;font-size:16px;font-weight:700;
+cursor:pointer;transition:all 0.18s;display:flex;align-items:center;justify-content:center;gap:8px
+}
+.btn:active{transform:scale(0.97)}
+.btn:disabled{opacity:0.45;cursor:not-allowed;transform:none}
+.btn-purple{background:linear-gradient(135deg,#7c3aed,#a855f7);color:white;box-shadow:0 4px 16px rgba(124,58,237,0.4)}
+.btn-green{background:linear-gradient(135deg,#10b981,#059669);color:white;box-shadow:0 4px 16px rgba(16,185,129,0.4)}
+.btn-pink{background:linear-gradient(135deg,#ec4899,#db2777);color:white;box-shadow:0 4px 16px rgba(219,39,119,0.4)}
+.btn-gray{background:#f1f5f9;color:#64748b}
+
+.sep{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(–muted);font-size:13px}
+.sep::before,.sep::after{content:’’;flex:1;height:1px;background:#e9d5ff}
+
+.join-row{display:flex;gap:8px}
+.join-row input{
+flex:1;padding:13px 14px;
+border:2.5px solid var(–border);border-radius:12px;
+font-family:‘Fredoka One’,cursive;font-size:22px;
+text-align:center;letter-spacing:5px;
+outline:none;background:#faf5ff;text-transform:uppercase
+}
+.join-row input:focus{border-color:var(–primary);background:white}
+.join-row .btn{width:auto;padding:13px 18px;flex-shrink:0}
+
+.err-box{
+background:#fef2f2;color:#991b1b;border-radius:10px;
+padding:10px 14px;font-size:13px;text-align:center;
+margin-top:8px;display:none
+}
+.err-box.show{display:block}
+
+/* ══ LOBBY ══ */
+#s-lobby{background:linear-gradient(150deg,#1e1b4b 0%,#4c1d95 50%,#7c3aed 100%)}
+
+.room-pill{
+display:inline-flex;align-items:center;gap:8px;
+background:linear-gradient(135deg,#7c3aed,#a855f7);
+color:white;border-radius:999px;
+padding:8px 20px;font-family:‘Fredoka One’,cursive;
+font-size:15px;letter-spacing:3px;margin-bottom:10px
+}
+.lobby-title{font-size:22px;font-weight:900;margin-bottom:4px}
+.lobby-sub{color:var(–muted);font-size:13px;margin-bottom:18px}
+
+.plist{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px}
+.pchip{
+display:flex;align-items:center;gap:6px;
+padding:7px 12px;border-radius:999px;
+font-size:13px;font-weight:700;
+background:#f3e8ff;color:#5b21b6;
+animation:popin 0.3s ease
+}
+@keyframes popin{from{transform:scale(0.7);opacity:0}to{transform:scale(1);opacity:1}}
+.pchip.me{background:linear-gradient(135deg,#7c3aed,#a855f7);color:white}
+.pchip .score{opacity:0.7;font-size:11px}
+
+.topics-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:14px}
+.topic-btn{
+padding:11px 10px;border:2.5px solid #e9d5ff;border-radius:11px;
+background:white;color:var(–text);
+font-family:‘Noto Serif Hebrew’,serif;font-size:13px;font-weight:700;
+cursor:pointer;transition:all 0.15s;text-align:center
+}
+.topic-btn.sel{border-color:var(–primary);background:#f3e8ff;color:var(–primary)}
+.topic-btn:active{transform:scale(0.96)}
+
+.len-row{display:flex;gap:7px;margin-bottom:18px}
+.len-btn{
+flex:1;padding:11px;border:2.5px solid #e9d5ff;border-radius:11px;
+background:white;color:var(–text);
+font-family:‘Fredoka One’,cursive;font-size:17px;
+cursor:pointer;transition:all 0.15s
+}
+.len-btn.sel{border-color:var(–primary);background:#f3e8ff;color:var(–primary)}
+
+.wait-box{text-align:center;padding:24px;background:#f3e8ff;border-radius:14px;color:#5b21b6}
+.wait-box .big-emoji{font-size:42px;margin-bottom:10px}
+
+/* ══ GAME ══ */
+#s-game{
+padding:10px 10px 6px;
+background:linear-gradient(160deg,#faf5ff 0%,#f0f4ff 100%);
+justify-content:flex-start;min-height:100vh
+}
+
+.game-header{
+display:flex;justify-content:space-between;align-items:center;
+width:100%;max-width:380px;margin-bottom:8px
+}
+.topic-tag{
+background:linear-gradient(135deg,#7c3aed,#a855f7);
+color:white;border-radius:999px;
+padding:5px 13px;font-size:12px;font-weight:700
+}
+.glogo{font-family:‘Fredoka One’,cursive;font-size:20px;color:var(–primary)}
+
+.pbar{display:flex;flex-wrap:wrap;gap:5px;width:100%;max-width:380px;margin-bottom:10px}
+.pstat{
+display:flex;align-items:center;gap:4px;
+padding:4px 9px;border-radius:999px;
+font-size:11px;font-weight:700;
+background:#f3e8ff;color:#5b21b6;
+transition:all 0.3s
+}
+.pstat.me{background:#ede9fe;outline:2px solid #7c3aed}
+.pstat.won{background:#dcfce7;color:#166534}
+.pstat.lost{background:#fee2e2;color:#991b1b}
+
+/* Grid */
+.grid{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;width:100%;max-width:380px}
+.grow{display:flex;gap:5px;justify-content:center}
+.tile{
+width:54px;height:54px;
+border:3px solid #e9d5ff;border-radius:11px;
+display:flex;align-items:center;justify-content:center;
+font-size:23px;font-weight:700;
+font-family:‘Noto Serif Hebrew’,serif;
+color:var(–text);
+transition:border-color 0.1s,transform 0.1s;
+position:relative;perspective:200px
+}
+.tile.filled{border-color:#a78bfa;transform:scale(1.07)}
+.tile.active{border-color:var(–primary);box-shadow:0 0 0 3px rgba(124,58,237,0.2)}
+.tile.revealed{color:white;border-color:transparent}
+.tile.correct{background:var(–correct)}
+.tile.present{background:var(–present)}
+.tile.absent{background:var(–absent)}
+
+@keyframes flip{
+0%{transform:rotateX(0) scale(1)}
+45%{transform:rotateX(-90deg) scale(0.9)}
+55%{transform:rotateX(-90deg) scale(0.9)}
+100%{transform:rotateX(0) scale(1)}
+}
+.tile.flip{animation:flip 0.5s ease forwards}
+@keyframes bounce{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+.tile.pop{animation:bounce 0.2s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.grow.shake{animation:shake 0.4s ease}
+
+/* Hint */
+.hint-box{
+width:100%;max-width:380px;
+background:#fffbeb;border:2px solid #fbbf24;
+border-radius:11px;padding:9px 14px;
+color:#92400e;font-size:13px;font-weight:600;
+text-align:center;margin-bottom:8px;display:none
+}
+.hint-box.show{display:block}
+
+/* Result */
+.result-wrap{
+width:100%;max-width:380px;
+border-radius:16px;padding:14px 18px;
+text-align:center;color:white;
+margin-bottom:10px;display:none;
+box-shadow:0 6px 24px rgba(0,0,0,0.2)
+}
+.result-wrap.show{display:block}
+.result-wrap.won{background:linear-gradient(135deg,#10b981,#059669)}
+.result-wrap.lost{background:linear-gradient(135deg,#ef4444,#dc2626)}
+.result-wrap .big{font-size:32px;margin-bottom:4px}
+.result-wrap .rtitle{font-size:18px;font-weight:900}
+.result-wrap .rsub{font-size:14px;opacity:0.9;margin-top:4px}
+.result-wrap .btn-next{
+margin-top:10px;padding:10px 22px;
+background:rgba(255,255,255,0.2);color:white;
+border:2px solid rgba(255,255,255,0.5);
+border-radius:10px;font-size:14px;font-weight:700;
+cursor:pointer;font-family:inherit;
+display:none
+}
+
+/* Actions */
+.act-row{display:flex;gap:7px;width:100%;max-width:380px;margin-bottom:9px}
+.act-row .btn{flex:1;padding:12px;font-size:14px}
+.btn-hint{
+flex:0 0 50px!important;font-size:20px!important;padding:12px 8px!important;
+background:linear-gradient(135deg,#f59e0b,#d97706);color:white;
+border:none;border-radius:12px;cursor:pointer;transition:transform 0.15s
+}
+.btn-hint:active{transform:scale(0.93)}
+.btn-hint:disabled{opacity:0.4;cursor:not-allowed}
+
+/* Keyboard */
+.keyboard{width:100%;max-width:380px}
+.kb-row{display:flex;gap:4px;justify-content:center;margin-bottom:5px}
+.key{
+height:44px;min-width:36px;padding:0 4px;
+background:#ede9fe;color:var(–text);
+border:none;border-radius:8px;
+font-family:‘Noto Serif Hebrew’,serif;
+font-size:15px;font-weight:700;
+cursor:pointer;transition:background 0.2s,color 0.2s;
+box-shadow:0 2px 4px rgba(124,58,237,0.1);
+flex:1;max-width:44px
+}
+.key:active{transform:scale(0.90)}
+.key.correct{background:var(–correct);color:white}
+.key.present{background:var(–present);color:white}
+.key.absent{background:#d1d5db;color:#6b7280}
+.key.bksp{background:#f97316;color:white;max-width:52px}
+.key.enter{background:linear-gradient(135deg,#7c3aed,#a855f7);color:white;max-width:56px;font-size:12px}
+
+/* Loading */
+.overlay{
+position:fixed;inset:0;background:rgba(255,255,255,0.88);
+display:none;flex-direction:column;align-items:center;justify-content:center;
+gap:14px;font-size:16px;font-weight:700;color:var(–primary);z-index:200
+}
+.overlay.show{display:flex}
+.spinner{
+width:42px;height:42px;
+border:4px solid #e9d5ff;border-top-color:var(–primary);
+border-radius:50%;animation:spin 0.8s linear infinite
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Toast */
+.toast{
+position:fixed;top:20px;left:50%;transform:translateX(-50%);
+background:rgba(30,27,75,0.92);color:white;
+padding:10px 22px;border-radius:999px;
+font-size:14px;font-weight:700;
+z-index:300;opacity:0;transition:opacity 0.3s;
+pointer-events:none;white-space:nowrap
+}
+.toast.show{opacity:1}
+</style>
+
+</head>
+<body>
+
+<!-- ══ WELCOME ══ -->
+
+<div id="s-welcome" class="screen active">
+  <div class="card">
+    <div class="logo">
+      <span class="logo-emoji">🔤</span>
+      <h1>וורדל עברי</h1>
+      <p>משחק ניחוש מילים לילדים</p>
+    </div>
+
+```
+<div class="field">
+  <label>השם שלך</label>
+  <input id="inp-name" type="text" placeholder="הכנס שם...">
+</div>
+<div class="field">
+  <label>בחר אווטאר</label>
+  <div class="avatars" id="av-picker"></div>
+</div>
+
+<button class="btn btn-purple" onclick="createRoom()" style="margin-bottom:10px">
+  🎮 צור חדר
+</button>
+
+
+
+<div class="sep">או הצטרף לחדר</div>
+<div class="join-row">
+  <input id="inp-code" type="text" maxlength="4" placeholder="קוד">
+  <button class="btn btn-green" onclick="joinRoom()" style="width:auto;padding:13px 18px">הצטרף</button>
+</div>
+<div id="welcome-err" class="err-box"></div>
+```
+
+  </div>
+</div>
+
+<!-- ══ LOBBY ══ -->
+
+<div id="s-lobby" class="screen">
+  <div class="card">
+    <div style="text-align:center;margin-bottom:14px">
+      <div class="room-pill">🏠 קוד: <span id="room-code-display">----</span></div>
+      <div class="lobby-title" id="lobby-title">הלובי</div>
+      <div class="lobby-sub">שתף את הקוד עם חברים</div>
+    </div>
+
+```
+<div style="font-weight:700;font-size:13px;color:#374151;margin-bottom:8px">👥 שחקנים</div>
+<div class="plist" id="plist"></div>
+
+<div id="host-ctrl">
+  <div style="font-weight:700;font-size:13px;color:#374151;margin-bottom:8px">🎯 נושא</div>
+  <div class="topics-grid" id="topics-grid"></div>
+  <div style="font-weight:700;font-size:13px;color:#374151;margin-bottom:8px">📏 אורך מילה</div>
+  <div class="len-row" id="len-row"></div>
+  <button class="btn btn-green" onclick="hostStartGame()" id="btn-start">🚀 התחל!</button>
+</div>
+<div id="guest-wait" class="wait-box" style="display:none">
+  <div class="big-emoji">⏳</div>
+  ממתין שהמנהל יתחיל...
+</div>
+<div id="lobby-err" class="err-box"></div>
+```
+
+  </div>
+</div>
+
+<!-- ══ GAME ══ -->
+
+<div id="s-game" class="screen">
+  <div class="game-header">
+    <div class="topic-tag" id="gtopic">🐾 חיות</div>
+    <div class="glogo">🔤 וורדל</div>
+  </div>
+  <div class="pbar" id="pbar"></div>
+  <div class="grid" id="grid"></div>
+  <div class="hint-box" id="hint-box"></div>
+  <div class="result-wrap" id="result-wrap">
+    <div class="big" id="r-emoji">🎉</div>
+    <div class="rtitle" id="r-title"></div>
+    <div class="rsub" id="r-sub"></div>
+    <button class="btn-next" id="btn-next" onclick="hostNextRound()">🔄 סיבוב נוסף</button>
+  </div>
+  <div class="act-row" id="act-row">
+    <button class="btn btn-purple" onclick="submitGuess()" id="btn-submit" disabled>✅ שלח</button>
+    <button class="btn-hint" onclick="getHint()" id="btn-hint">💡</button>
+  </div>
+  <div class="keyboard" id="keyboard"></div>
+</div>
+
+<div class="overlay" id="overlay"><div class="spinner"></div><span id="overlay-msg">טוען...</span></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  Constants
+// ═══════════════════════════════════════════════
+const TOPICS = [
+  {id:"animals",  label:"🐾 חיות"},
+  {id:"food",     label:"🍕 אוכל"},
+  {id:"nature",   label:"🌿 טבע"},
+  {id:"school",   label:"📚 בית ספר"},
+  {id:"sports",   label:"⚽ ספורט"},
+  {id:"family",   label:"👨‍👩‍👧 משפחה"},
+  {id:"colors",   label:"🎨 צבעים"},
+  {id:"transport",label:"🚗 תחבורה"},
+];
+const AVATARS = ["🦁","🐼","🦊","🐸","🦄","🐙","🦋","🐬","🐧","🦉"];
+const KB_ROWS = [
+  ["א","ב","ג","ד","ה","ו"],
+  ["ז","ח","ט","י","כ","ל"],
+  ["מ","נ","ס","ע","פ","צ"],
+  ["ק","ר","ש","ת","ך","ם"],
+  ["ן","ף","ץ"],
+];
+const BASE = {ך:"כ",ם:"מ",ן:"נ",ף:"פ",ץ:"צ"};
+const FINAL= {כ:"ך",מ:"ם",נ:"ן",פ:"ף",צ:"ץ"};
+const MAX_GUESSES = 6;
+
+// ═══════════════════════════════════════════════
+//  State
+// ═══════════════════════════════════════════════
+let myId       = "";
+let myName     = "";
+let myAvatar   = AVATARS[0];
+let apiKey     = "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";
+let isHost     = false;
+let peer       = null;
+let hostConn   = null;          // guest → host connection
+let guestConns = new Map();     // host: peerId → DataConnection
+
+// Shared game state (host is source of truth)
+let roomState = {
+  players:  {},   // id → {id,name,avatar,score}
+  topic:    "animals",
+  wordLen:  4,
+  answer:   "",
+  started:  false,
+  finished: {},   // id → {won,guesses}
+};
+
+// Local game state
+let guesses      = [];
+let currentGuess = "";
+let gameOver     = false;
+let hintUsed     = false;
+
+// ═══════════════════════════════════════════════
+//  Init
+// ═══════════════════════════════════════════════
+function init() {
+  // Avatar picker
+  const av = document.getElementById("av-picker");
+  AVATARS.forEach((a,i) => {
+    const b = document.createElement("button");
+    b.className = "av-btn" + (i===0?" sel":"");
+    b.textContent = a; b.dataset.av = a;
+    b.onclick = () => {
+      document.querySelectorAll(".av-btn").forEach(x=>x.classList.remove("sel"));
+      b.classList.add("sel"); myAvatar = a;
+    };
+    av.appendChild(b);
+  });
+
+  // Topics
+  const tg = document.getElementById("topics-grid");
+  TOPICS.forEach(t => {
+    const b = document.createElement("button");
+    b.className = "topic-btn" + (t.id==="animals"?" sel":"");
+    b.textContent = t.label; b.dataset.id = t.id;
+    b.onclick = () => {
+      document.querySelectorAll(".topic-btn").forEach(x=>x.classList.remove("sel"));
+      b.classList.add("sel"); roomState.topic = t.id;
+      broadcastState();
+    };
+    tg.appendChild(b);
+  });
+
+  // Word lengths
+  const lr = document.getElementById("len-row");
+  [3,4,5].forEach(l => {
+    const b = document.createElement("button");
+    b.className = "len-btn" + (l===4?" sel":"");
+    b.textContent = l + " אותיות"; b.dataset.len = l;
+    b.onclick = () => {
+      document.querySelectorAll(".len-btn").forEach(x=>x.classList.remove("sel"));
+      b.classList.add("sel"); roomState.wordLen = l;
+      broadcastState();
+    };
+    lr.appendChild(b);
+  });
+
+  buildKeyboard();
+
+}
+
+// ═══════════════════════════════════════════════
+//  PeerJS helpers
+// ═══════════════════════════════════════════════
+function initPeer(id) {
+  return new Promise((resolve, reject) => {
+    const p = new Peer(id, {debug: 0});
+    p.on("open", () => resolve(p));
+    p.on("error", e => reject(e));
+  });
+}
+
+function setupHostListeners() {
+  peer.on("connection", conn => {
+    conn.on("open", () => {
+      guestConns.set(conn.peer, conn);
+      // Add player placeholder (they'll send JOIN msg)
+    });
+    conn.on("data", msg => handleHostReceive(msg, conn.peer));
+    conn.on("close", () => {
+      guestConns.delete(conn.peer);
+      delete roomState.players[conn.peer];
+      broadcastState();
+      renderLobby();
+    });
+    conn.on("error", () => {
+      guestConns.delete(conn.peer);
+    });
+  });
+}
+
+function setupGuestListeners(conn) {
+  conn.on("data", msg => handleGuestReceive(msg));
+  conn.on("close", () => showToast("ניתוק מהמנהל 😢"));
+  conn.on("error", () => showToast("שגיאת חיבור"));
+}
+
+// ═══════════════════════════════════════════════
+//  Messaging
+// ═══════════════════════════════════════════════
+function broadcastState() {
+  // Host sends full state to all guests
+  const msg = {type:"STATE", state: sanitizeState()};
+  guestConns.forEach(conn => {
+    if (conn.open) conn.send(msg);
+  });
+  renderLobby();
+}
+
+function broadcastAll(msg) {
+  guestConns.forEach(conn => { if(conn.open) conn.send(msg); });
+}
+
+function sanitizeState() {
+  // Don't send answer before game starts
+  return {
+    ...roomState,
+    answer: roomState.started ? roomState.answer : "",
+  };
+}
+
+function handleHostReceive(msg, fromId) {
+  switch(msg.type) {
+    case "JOIN":
+      roomState.players[fromId] = {id:fromId, name:msg.name, avatar:msg.avatar, score:0};
+      broadcastState();
+      renderLobby();
+      break;
+    case "FINISHED":
+      roomState.finished[fromId] = {won:msg.won, guesses:msg.guesses};
+      if (msg.won) roomState.players[fromId].score = (roomState.players[fromId].score||0) + msg.score;
+      broadcastState();
+      renderPBar();
+      break;
+  }
+}
+
+function handleGuestReceive(msg) {
+  switch(msg.type) {
+    case "STATE":
+      roomState = msg.state;
+      // Restore my score
+      if (!roomState.players[myId]) roomState.players[myId] = {id:myId,name:myName,avatar:myAvatar,score:0};
+      renderLobby();
+      break;
+    case "START":
+      roomState.answer = msg.answer;
+      roomState.started = true;
+      roomState.finished = {};
+      startLocalGame(msg.topic, msg.wordLen, msg.answer);
+      break;
+    case "NEXT":
+      roomState.answer = msg.answer;
+      roomState.finished = {};
+      startLocalGame(roomState.topic, roomState.wordLen, msg.answer);
+      break;
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  Room Actions
+// ═══════════════════════════════════════════════
+async function createRoom() {
+  const name = document.getElementById("inp-name").value.trim();
+  if (!name) { showErr("welcome-err","הכנס שם לפני המשחק"); return; }
+
+  myName = name;
+  myId = "wordle-" + Math.random().toString(36).slice(2,8);
+  isHost = true;
+
+  showOverlay("מתחבר...");
+  try {
+    peer = await initPeer(myId);
+    setupHostListeners();
+
+    roomState.players[myId] = {id:myId, name:myName, avatar:myAvatar, score:0};
+
+    hideOverlay();
+    document.getElementById("room-code-display").textContent = myId.replace("wordle-","").toUpperCase();
+    document.getElementById("lobby-title").textContent = "🏠 הלובי שלך";
+    document.getElementById("host-ctrl").style.display = "block";
+    document.getElementById("guest-wait").style.display = "none";
+    renderLobby();
+    showScreen("s-lobby");
+  } catch(e) {
+    hideOverlay();
+    showErr("welcome-err","שגיאת חיבור: " + e.message);
+  }
+}
+
+async function joinRoom() {
+  const name = document.getElementById("inp-name").value.trim();
+  const code = document.getElementById("inp-code").value.trim().toLowerCase();
+  if (!name) { showErr("welcome-err","הכנס שם"); return; }
+  if (!code) { showErr("welcome-err","הכנס קוד חדר"); return; }
+
+  myName = name;
+  myId = "wordle-" + Math.random().toString(36).slice(2,8);
+  isHost = false;
+
+  const hostPeerId = "wordle-" + code;
+  showOverlay("מתחבר לחדר...");
+  try {
+    peer = await initPeer(myId);
+    hostConn = peer.connect(hostPeerId, {reliable: true});
+    await new Promise((res, rej) => {
+      hostConn.on("open", res);
+      hostConn.on("error", rej);
+      setTimeout(() => rej(new Error("timeout")), 8000);
+    });
+
+    setupGuestListeners(hostConn);
+    hostConn.send({type:"JOIN", name:myName, avatar:myAvatar});
+
+    hideOverlay();
+    document.getElementById("room-code-display").textContent = code.toUpperCase();
+    document.getElementById("lobby-title").textContent = "🎮 ממתין למנהל...";
+    document.getElementById("host-ctrl").style.display = "none";
+    document.getElementById("guest-wait").style.display = "block";
+    roomState.players[myId] = {id:myId, name:myName, avatar:myAvatar, score:0};
+    renderLobby();
+    showScreen("s-lobby");
+  } catch(e) {
+    hideOverlay();
+    showErr("welcome-err", e.message==="timeout" ? "לא נמצא חדר עם הקוד הזה" : "שגיאת חיבור: "+e.message);
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  Game Flow
+// ═══════════════════════════════════════════════
+async function hostStartGame() {
+  showOverlay("מייצר מילה...");
+  try {
+    const word = await fetchWord(roomState.topic, roomState.wordLen);
+    roomState.answer  = word;
+    roomState.started = true;
+    roomState.finished = {};
+
+    broadcastAll({type:"START", answer:word, topic:roomState.topic, wordLen:roomState.wordLen});
+    hideOverlay();
+    startLocalGame(roomState.topic, roomState.wordLen, word);
+  } catch(e) {
+    hideOverlay();
+    showErr("lobby-err","שגיאה בטעינת מילה: "+e.message);
+  }
+}
+
+async function hostNextRound() {
+  showOverlay("מייצר מילה...");
+  try {
+    const word = await fetchWord(roomState.topic, roomState.wordLen);
+    roomState.answer   = word;
+    roomState.finished = {};
+    broadcastAll({type:"NEXT", answer:word});
+    hideOverlay();
+    startLocalGame(roomState.topic, roomState.wordLen, word);
+  } catch(e) {
+    hideOverlay();
+    showToast("שגיאה, נסה שוב");
+  }
+}
+
+function startLocalGame(topic, wordLen, answer) {
+  guesses=[];currentGuess="";gameOver=false;hintUsed=false;
+
+  const t = TOPICS.find(x=>x.id===topic);
+  document.getElementById("gtopic").textContent = t ? t.label : topic;
+
+  document.getElementById("hint-box").classList.remove("show");
+  document.getElementById("hint-box").textContent = "";
+  const rw = document.getElementById("result-wrap");
+  rw.className = "result-wrap";
+  document.getElementById("act-row").style.display = "flex";
+  document.getElementById("keyboard").style.opacity = "1";
+  document.getElementById("btn-hint").disabled = false;
+  document.getElementById("btn-submit").disabled = true;
+
+  buildGrid(wordLen);
+  renderPBar();
+  buildKeyboard();
+  showScreen("s-game");
+  window.scrollTo(0,0);
+}
+
+// ═══════════════════════════════════════════════
+//  Game Logic
+// ═══════════════════════════════════════════════
+function norm(w){ return w.split("").map(c=>BASE[c]||c).join(""); }
+
+function checkGuess(guess, answer) {
+  const g = norm(guess).split("");
+  const a = norm(answer).split("");
+  const res = Array(g.length).fill("absent");
+  const used = Array(a.length).fill(false);
+  g.forEach((l,i)=>{ if(l===a[i]){res[i]="correct";used[i]=true;} });
+  g.forEach((l,i)=>{
+    if(res[i]==="correct") return;
+    const j=a.findIndex((x,idx)=>x===l&&!used[idx]);
+    if(j!==-1){res[i]="present";used[j]=true;}
+  });
+  return res;
+}
+
+function handleKey(k) {
+  if(gameOver) return;
+  const wl = roomState.wordLen;
+  if(k==="⌫"){
+    if(currentGuess.length>0){ currentGuess=currentGuess.slice(0,-1); renderCurrentRow(); updateSubmitBtn(); }
+  } else if(currentGuess.length < wl) {
+    currentGuess+=k; renderCurrentRow(); updateSubmitBtn();
+  }
+}
+
+function updateSubmitBtn(){
+  document.getElementById("btn-submit").disabled = currentGuess.length!==roomState.wordLen||gameOver;
+}
+
+function submitGuess() {
+  if(currentGuess.length!==roomState.wordLen||gameOver) return;
+  const wl = roomState.wordLen;
+  const rows = document.querySelectorAll(".grow");
+  const row = rows[guesses.length];
+  const tiles = row.querySelectorAll(".tile");
+  const statuses = checkGuess(currentGuess, roomState.answer);
+
+  guesses.push(currentGuess);
+  statuses.forEach((s,i)=>{
+    setTimeout(()=>{
+      tiles[i].className="tile revealed "+s+" flip";
+    }, i*90);
+  });
+
+  updateKeyboardColors();
+  currentGuess="";
+  document.getElementById("btn-submit").disabled=true;
+
+  setTimeout(()=>{
+    const won = norm(guesses[guesses.length-1])===norm(roomState.answer);
+    const last = guesses.length>=MAX_GUESSES;
+    if(won||last) finishGame(won);
+    else renderCurrentRow();
+  }, wl*90+400);
+}
+
+function finishGame(won) {
+  gameOver=true;
+  const score = won ? Math.max(10-guesses.length*2+2,2):0;
+
+  // Report to host
+  if(!isHost && hostConn?.open){
+    hostConn.send({type:"FINISHED",won,guesses:guesses.length,score});
+  } else if(isHost){
+    roomState.finished[myId]={won,guesses:guesses.length};
+    if(won) roomState.players[myId].score=(roomState.players[myId].score||0)+score;
+    broadcastState();
+  }
+
+  const rw = document.getElementById("result-wrap");
+  rw.className = "result-wrap show "+(won?"won":"lost");
+  document.getElementById("r-emoji").textContent = won?"🎉":"😢";
+  document.getElementById("r-title").textContent = won
+    ? `כל הכבוד! ${guesses.length} ניסיונות!`
+    : "כמעט!";
+  document.getElementById("r-sub").textContent = won
+    ? `+${score} נקודות 🌟`
+    : `המילה: ${roomState.answer}`;
+
+  const nb = document.getElementById("btn-next");
+  nb.style.display = isHost?"inline-block":"none";
+  document.getElementById("act-row").style.display="none";
+  document.getElementById("keyboard").style.opacity="0.35";
+  renderPBar();
+}
+
+async function getHint() {
+  if(hintUsed||gameOver) return;
+  hintUsed=true;
+  document.getElementById("btn-hint").disabled=true;
+  showOverlay("מחשב רמז...");
+  try {
+    const res = await callClaude(
+      `המילה היא "${roomState.answer}". תן רמז קצר לילד בגיל 7-12 (משפט אחד, בלי לחשוף את המילה).`
+    );
+    const box = document.getElementById("hint-box");
+    box.textContent="💡 "+res;
+    box.classList.add("show");
+  } catch(e){showToast("שגיאה בקבלת רמז");}
+  hideOverlay();
+}
+
+// ═══════════════════════════════════════════════
+//  Claude API
+// ═══════════════════════════════════════════════
+async function callClaude(prompt) {
+  const res = await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "x-api-key":apiKey,
+      "anthropic-version":"2023-06-01",
+      "anthropic-dangerous-direct-browser-access":"true"
+    },
+    body:JSON.stringify({
+      model:"claude-sonnet-4-20250514",
+      max_tokens:80,
+      messages:[{role:"user",content:prompt}]
+    })
+  });
+  const d = await res.json();
+  if(!res.ok) throw new Error(d.error?.message||"API error");
+  return d.content?.[0]?.text?.trim()||"";
+}
+
+async function fetchWord(topic, length) {
+  const label = TOPICS.find(t=>t.id===topic)?.label.replace(/[^\u0590-\u05FF\s]/g,"").trim()||topic;
+  const prompt = `תן לי מילה אחת בעברית בנושא "${label}" שמתאימה לילדים בגילאי 7-12.
+המילה חייבת להיות בדיוק ${length} אותיות.
+החזר רק את המילה עצמה, ללא ניקוד, ללא פיסוק, ללא הסבר.
+גוף המילה בלבד, ללא ה' הידיעה וללא ו' החיבור.`;
+  let word = await callClaude(prompt);
+  word = word.replace(/[^\u05D0-\u05EA]/g,"");
+  word = norm(word);
+  if(word.length!==length) throw new Error(`קיבלתי "${word}" (${word.length} אותיות, צריך ${length})`);
+  return word;
+}
+
+// ═══════════════════════════════════════════════
+//  Rendering
+// ═══════════════════════════════════════════════
+function renderLobby() {
+  const pl = document.getElementById("plist");
+  pl.innerHTML="";
+  Object.values(roomState.players).forEach(p=>{
+    const c=document.createElement("div");
+    c.className="pchip"+(p.id===myId?" me":"");
+    c.innerHTML=`${p.avatar} ${p.name} <span class="score">(${p.score||0})</span>`;
+    pl.appendChild(c);
+  });
+}
+
+function renderPBar() {
+  const bar = document.getElementById("pbar");
+  bar.innerHTML="";
+  Object.values(roomState.players).forEach(p=>{
+    const fin=roomState.finished[p.id];
+    const el=document.createElement("div");
+    el.className="pstat"+(p.id===myId?" me":"")+(fin?.won?" won":fin?" lost":"");
+    el.textContent=`${p.avatar} ${p.name}${fin?.won?" ✅":fin?" ❌":""} (${p.score||0})`;
+    bar.appendChild(el);
+  });
+}
+
+function buildGrid(wl) {
+  const grid=document.getElementById("grid");
+  grid.innerHTML="";
+  for(let r=0;r<MAX_GUESSES;r++){
+    const row=document.createElement("div");
+    row.className="grow";
+    for(let c=0;c<wl;c++){
+      const t=document.createElement("div");
+      t.className="tile";
+      row.appendChild(t);
+    }
+    grid.appendChild(row);
+  }
+}
+
+function renderCurrentRow() {
+  const rows=document.querySelectorAll(".grow");
+  const ri=guesses.length;
+  if(ri>=MAX_GUESSES) return;
+  const row=rows[ri];
+  const tiles=row.querySelectorAll(".tile");
+  const wl=roomState.wordLen;
+  tiles.forEach((t,i)=>{
+    t.className="tile";
+    t.textContent=currentGuess[i]||"";
+    if(i<currentGuess.length) t.classList.add(i===currentGuess.length-1?"active":"filled");
+  });
+}
+
+function buildKeyboard() {
+  const kb=document.getElementById("keyboard");
+  kb.innerHTML="";
+  KB_ROWS.forEach(row=>{
+    const r=document.createElement("div");
+    r.className="kb-row";
+    row.forEach(l=>{
+      const k=document.createElement("button");
+      k.className="key";k.textContent=l;k.dataset.l=l;
+      k.addEventListener("click",()=>handleKey(l));
+      r.appendChild(k);
+    });
+    kb.appendChild(r);
+  });
+  const bot=document.createElement("div");bot.className="kb-row";
+  const bk=document.createElement("button");bk.className="key bksp";bk.textContent="⌫";
+  bk.addEventListener("click",()=>handleKey("⌫"));
+  const en=document.createElement("button");en.className="key enter";en.textContent="שלח";
+  en.addEventListener("click",submitGuess);
+  bot.appendChild(bk);bot.appendChild(en);
+  kb.appendChild(bot);
+}
+
+function updateKeyboardColors(){
+  const status={};
+  guesses.forEach(g=>{
+    checkGuess(g,roomState.answer).forEach((s,i)=>{
+      const l=g[i];
+      const cur=status[l]||status[FINAL[l]]||status[BASE[l]];
+      if(cur==="correct") return;
+      if(s==="correct"||!cur||(s==="present"&&cur==="absent")) status[l]=s;
+    });
+  });
+  document.querySelectorAll(".key[data-l]").forEach(k=>{
+    const l=k.dataset.l;
+    const s=status[l]||status[FINAL[l]]||status[BASE[l]];
+    k.className="key"+(s?" "+s:"");
+    k.dataset.l=l;
+    if(l==="⌫") k.className="key bksp";
+  });
+}
+
+// Physical keyboard
+document.addEventListener("keydown",e=>{
+  if(!document.getElementById("s-game").classList.contains("active")) return;
+  if(e.key==="Backspace") handleKey("⌫");
+  else if(e.key==="Enter") submitGuess();
+  else if(/^[\u05D0-\u05EA]$/.test(e.key)) handleKey(e.key);
+});
+
+// ═══════════════════════════════════════════════
+//  Helpers
+// ═══════════════════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0,0);
+}
+function showOverlay(msg){
+  document.getElementById("overlay-msg").textContent=msg;
+  document.getElementById("overlay").classList.add("show");
+}
+function hideOverlay(){document.getElementById("overlay").classList.remove("show");}
+function showToast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg;t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),2400);
+}
+function showErr(id,msg){
+  const el=document.getElementById(id);
+  el.textContent=msg;el.classList.add("show");
+  setTimeout(()=>el.classList.remove("show"),4000);
+}
+
+init();
+</script>
+
+</body>
+</html>
